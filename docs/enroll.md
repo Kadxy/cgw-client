@@ -2,6 +2,20 @@
 
 Configure Claude Code to connect directly through a CGW mTLS gateway using native proxy and client-certificate environment variables. Gateway state and certificates live under `~/.cgw/` (override via `CGW_HOME`).
 
+## Prerequisites
+
+Check the installed Claude Code CLI version before redeeming the activation code:
+
+```bash
+claude --version
+```
+
+Claude Code **`>= {{MIN_CLI_VERSION}}`** is required. If the installed version is older than `{{MIN_CLI_VERSION}}`, upgrade first and re-verify before continuing:
+
+```bash
+claude update
+```
+
 ## 1. Redeem Activation Code
 
 Redeem the one-time activation code (`enroll_...`) **once** via `POST {{CONTROL_URL}}/v1/enroll`:
@@ -13,7 +27,7 @@ Redeem the one-time activation code (`enroll_...`) **once** via `POST {{CONTROL_
 }
 ```
 
-Key response fields: `profileId`, `gatewayHost`, `gatewayPort`, `clientChainPem` (fallback `clientCertPem`), `clientKeyPem`, `fleetRootCaPem`, `deviceUserId`, `deviceMachineId`, `planType`, `rateLimitTier`, `scopes`, `dummyAccessToken`, `dummyRefreshToken`.
+Key response fields: `profileId`, `gatewayHost`, `gatewayPort`, `clientChainPem` (fallback `clientCertPem`), `clientKeyPem`, `fleetRootCaPem`, `deviceUserId`, `deviceMachineId`, `planType`, `rateLimitTier`, `scopes`, `dummyAccessToken`, `dummyRefreshToken`, `minCliVersion`.
 
 ## 2. Write Gateway State (`~/.cgw/`)
 
