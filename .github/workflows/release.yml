@@ -10,6 +10,11 @@ on:
         description: "Release tag to build & publish (e.g. v0.1.0)"
         required: true
         type: string
+      npm_only:
+        description: "Publish npm CLI packages only (skip macOS/Windows desktop builds & GitHub Release)"
+        required: false
+        default: false
+        type: boolean
 
 permissions:
   contents: read
@@ -56,7 +61,17 @@ jobs:
       - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
         with:
           go-version-file: go.mod
-          cache: false
+          cache: true
+          cache-dependency-path: go.sum
+
+      - uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cache/deno
+            app/frontend/node_modules
+          key: deno-${{ runner.os }}-${{ hashFiles('app/frontend/deno.lock') }}
+          restore-keys: |
+            deno-${{ runner.os }}-
 
       - name: Verify frontend (Deno)
         working-directory: app/frontend
@@ -97,12 +112,12 @@ jobs:
       - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
         with:
           go-version-file: go.mod
-          cache: false
+          cache: true
+          cache-dependency-path: go.sum
 
       - uses: actions/setup-node@v4
         with:
           node-version: "24"
-          registry-url: "https://registry.npmjs.org"
 
       - name: Stage 1+5 npm packages
         env:
@@ -114,18 +129,30 @@ jobs:
           node --check scripts/stage-npm.mjs
           node scripts/stage-npm.mjs --version "${VERSION}" --out dist/npm
 
-      - name: Publish npm packages with provenance (guarded by NPM_TOKEN)
+      - name: Publish npm packages with provenance (OIDC Trusted Publishing or NPM_TOKEN)
         env:
           NPM_TOKEN: ${{ secrets.NPM_TOKEN }}
-          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+          NPM_TRUSTED_PUBLISHING: ${{ vars.NPM_TRUSTED_PUBLISHING }}
           VERSION: ${{ needs.verify.outputs.version }}
         run: |
           set -euo pipefail
-          if [ -z "${NPM_TOKEN:-}" ]; then
-            echo "Skipping npm publish: NPM_TOKEN secret is not configured." | tee -a "$GITHUB_STEP_SUMMARY"
+          AUTH_MODE=""
+          if [ "${NPM_TRUSTED_PUBLISHING:-}" = "true" ]; then
+            AUTH_MODE="oidc"
+            unset NODE_AUTH_TOKEN NPM_TOKEN
+          elif [ -n "${NPM_TOKEN:-}" ]; then
+            AUTH_MODE="token"
+            TMP_NPMRC="$(mktemp)"
+            trap 'rm -f "${TMP_NPMRC}"' EXIT
+            printf '//registry.npmjs.org/:_authToken=%s\n' "${NPM_TOKEN}" > "${TMP_NPMRC}"
+            chmod 600 "${TMP_NPMRC}"
+            export NPM_CONFIG_USERCONFIG="${TMP_NPMRC}"
+          else
+            echo "Skipping npm publish: configure vars.NPM_TRUSTED_PUBLISHING=true (OIDC) or secrets.NPM_TOKEN." | tee -a "$GITHUB_STEP_SUMMARY"
             exit 0
           fi
 
+          echo "Publishing 1+5 npm packages via ${AUTH_MODE} (npm $(npm --version))..."
           for pkg in \
             cgw-cli-darwin-arm64 \
             cgw-cli-darwin-x64 \
@@ -143,6 +170,7 @@ jobs:
   build-macos:
     name: Build macOS Wails v3 App
     needs: verify
+    if: ${{ !inputs.npm_only }}
     runs-on: macos-latest
     timeout-minutes: 20
     steps:
@@ -158,7 +186,18 @@ jobs:
       - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
         with:
           go-version-file: app/go.mod
-          cache: false
+          cache: true
+          cache-dependency-path: |
+            go.sum
+            app/go.sum
+
+      - uses: actions/cache@v4
+        with:
+          path: |
+            app/frontend/node_modules
+          key: deno-nm-${{ runner.os }}-${{ hashFiles('app/frontend/deno.lock') }}
+          restore-keys: |
+            deno-nm-${{ runner.os }}-
 
       - name: Build embedded frontend
         working-directory: app/frontend
@@ -279,6 +318,7 @@ jobs:
   build-windows:
     name: Build Windows Wails v3 App
     needs: verify
+    if: ${{ !inputs.npm_only }}
     runs-on: windows-latest
     timeout-minutes: 20
     steps:
@@ -294,7 +334,18 @@ jobs:
       - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
         with:
           go-version-file: app/go.mod
-          cache: false
+          cache: true
+          cache-dependency-path: |
+            go.sum
+            app/go.sum
+
+      - uses: actions/cache@v4
+        with:
+          path: |
+            app/frontend/node_modules
+          key: deno-nm-${{ runner.os }}-${{ hashFiles('app/frontend/deno.lock') }}
+          restore-keys: |
+            deno-nm-${{ runner.os }}-
 
       - name: Build embedded frontend
         working-directory: app/frontend
@@ -349,6 +400,7 @@ jobs:
   release:
     name: Create GitHub Release
     needs: [verify, publish-npm, build-macos, build-windows]
+    if: ${{ !inputs.npm_only }}
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
