@@ -1,0 +1,180 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  go-vet-cross:
+    name: Go Vet (darwin / linux / windows)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: go.mod
+          cache: false
+
+      - name: Cross-OS go vet
+        run: |
+          set -euo pipefail
+          CGO_ENABLED=0 GOOS=darwin  GOARCH=arm64 go vet ./...
+          CGO_ENABLED=0 GOOS=darwin  GOARCH=amd64 go vet ./...
+          CGO_ENABLED=0 GOOS=linux   GOARCH=amd64 go vet ./...
+          CGO_ENABLED=0 GOOS=linux   GOARCH=arm64 go vet ./...
+          CGO_ENABLED=0 GOOS=windows GOARCH=amd64 go vet ./...
+
+  go-test:
+    name: Go Test (-race, ${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest, windows-latest]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: go.mod
+          cache: false
+
+      - name: Go vet & test (-race)
+        shell: bash
+        run: |
+          set -euo pipefail
+          go vet ./...
+          if command -v gcc >/dev/null 2>&1; then
+            go test -race -count=1 ./...
+          else
+            go test -count=1 ./...
+          fi
+
+  frontend:
+    name: Frontend (Deno fmt / lint / typecheck / build)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: denoland/setup-deno@22d081ff2d3a40755e97629de92e3bcbfa7cf2ed # v2.0.5
+        with:
+          deno-version: v2.x
+
+      - name: Deno install, fmt, lint, typecheck & build
+        working-directory: app/frontend
+        run: |
+          set -euo pipefail
+          if [ -f deno.lock ]; then
+            deno install --frozen
+          else
+            deno install
+          fi
+          deno fmt --check
+          deno lint
+          deno task typecheck
+          deno task build
+          test -s dist/index.html
+
+  npm-stage:
+    name: npm 1+5 Cross-Compile & Smoke Check
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: go.mod
+          cache: false
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+
+      - name: Syntax check & stage all 1+5 npm packages
+        run: |
+          set -euo pipefail
+          node --check npm/cgw-cli/bin.mjs
+          node --check scripts/stage-npm.mjs
+          node scripts/stage-npm.mjs --version 0.0.0-ci --out dist/npm
+
+          for pkg in cgw-cli cgw-cli-darwin-arm64 cgw-cli-darwin-x64 cgw-cli-linux-arm64 cgw-cli-linux-x64 cgw-cli-win32-x64; do
+            test -f "dist/npm/${pkg}/package.json"
+            test -f "dist/npm/${pkg}/LICENSE"
+          done
+          test -x dist/npm/cgw-cli-linux-x64/bin/cgw-cli
+          test -f dist/npm/cgw-cli-win32-x64/bin/cgw-cli.exe
+
+          NODE_PATH="$(pwd)/dist/npm" node dist/npm/cgw-cli/bin.mjs version
+
+  wails-app:
+    name: Wails v3 App Build (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-latest, windows-latest]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: denoland/setup-deno@22d081ff2d3a40755e97629de92e3bcbfa7cf2ed # v2.0.5
+        with:
+          deno-version: v2.x
+
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: app/go.mod
+          cache: false
+
+      - name: Build embedded frontend assets
+        working-directory: app/frontend
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [ -f deno.lock ]; then
+            deno install --frozen
+          else
+            deno install
+          fi
+          deno task build
+
+      - name: Go vet, test & build Wails v3 app
+        working-directory: app
+        shell: bash
+        run: |
+          set -euo pipefail
+          go vet ./...
+          if command -v gcc >/dev/null 2>&1; then
+            go test -race -count=1 ./...
+          else
+            go test -count=1 ./...
+          fi
+          mkdir -p ../dist
+          if [ "${RUNNER_OS}" = "Windows" ]; then
+            CGO_ENABLED=0 go build -o ../dist/cgw-desktop.exe .
+          else
+            go build -o ../dist/cgw-desktop .
+          fi

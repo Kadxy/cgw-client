@@ -1,0 +1,629 @@
+@import "tailwindcss";
+
+@theme inline {
+  --font-sans: var(--os-font-sans);
+  --font-mono: var(--os-font-mono);
+
+  --color-ink: var(--ink);
+  --color-ink-secondary: var(--ink-secondary);
+  --color-ink-tertiary: var(--ink-tertiary);
+  --color-ink-quaternary: var(--ink-quaternary);
+
+  --color-accent: var(--accent);
+  --color-accent-hover: var(--accent-hover);
+  --color-accent-ink: var(--accent-ink);
+
+  --color-item-hover: var(--item-hover);
+  --color-item-active: var(--item-active);
+  --color-item-press: var(--item-press);
+
+  --color-control-fill: var(--control-fill);
+  --color-control-fill-hover: var(--control-fill-hover);
+  --color-control-well: var(--control-well);
+  --color-control-border: var(--control-border);
+  --color-badge-fill: var(--badge-fill);
+
+  --color-hairline: var(--hairline);
+  --color-hairline-strong: var(--hairline-strong);
+  --color-ring-focus: var(--ring-focus);
+
+  --color-signal-ok: var(--signal-ok);
+  --color-signal-ok-dot: var(--signal-ok-dot);
+  --color-signal-warn: var(--signal-warn);
+  --color-signal-warn-surface: var(--signal-warn-surface);
+  --color-signal-warn-border: var(--signal-warn-border);
+  --color-signal-danger: var(--signal-danger);
+  --color-signal-danger-fill: var(--signal-danger-fill);
+  --color-signal-danger-surface: var(--signal-danger-surface);
+  --color-signal-danger-border: var(--signal-danger-border);
+
+  --radius-popover: var(--os-radius-popover);
+  --radius-item: var(--os-radius-item);
+  --radius-control: var(--os-radius-control);
+  --radius-pill: var(--os-radius-pill);
+}
+
+/* ============================================================================
+   Platform Default: macOS (Apple HIG — NSVisualEffectMaterialPopover Vibrancy)
+   ============================================================================ */
+:root {
+  color-scheme: light;
+
+  --os-font-sans:
+    -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang SC",
+    "Hiragino Sans GB", system-ui, sans-serif;
+  --os-font-mono: ui-monospace, "SF Mono", SFMono-Regular, Menlo, monospace;
+
+  --os-radius-popover: 12px;
+  --os-radius-item: 7px;
+  --os-radius-control: 6px;
+  --os-radius-pill: 5px;
+
+  /* Native translucent wash over NSVisualEffectMaterialPopover */
+  --popover-tint: rgba(255, 255, 255, 0.34);
+  --popover-opaque-fallback: #f5f5f7;
+  --popover-preview-tint: rgba(248, 248, 250, 0.84);
+  --popover-rim: inset 0 0 0 0.5px rgba(255, 255, 255, 0.65);
+  --popover-preview-rim:
+    inset 0 0 0 0.5px rgba(255, 255, 255, 0.72),
+    inset 0 0 0 1px rgba(0, 0, 0, 0.06);
+  --footer-band: transparent;
+
+  /* Apple HIG vibrant 4-tier labels */
+  --ink: rgba(0, 0, 0, 0.86);
+  --ink-secondary: rgba(0, 0, 0, 0.56);
+  --ink-tertiary: rgba(0, 0, 0, 0.40);
+  --ink-quaternary: rgba(0, 0, 0, 0.24);
+
+  /* Apple System Blue */
+  --accent: #007aff;
+  --accent-hover: #006be0;
+  --accent-ink: #ffffff;
+  --accent-bevel: inset 0 0.5px 0 rgba(255, 255, 255, 0.24);
+
+  /* Translucent menu-item hover / selection fills */
+  --item-hover: rgba(0, 0, 0, 0.062);
+  --item-active: rgba(0, 0, 0, 0.038);
+  --item-press: rgba(0, 0, 0, 0.10);
+
+  /* Native controls & inset wells */
+  --control-fill: rgba(0, 0, 0, 0.072);
+  --control-fill-hover: rgba(0, 0, 0, 0.115);
+  --control-disabled-fill: rgba(120, 120, 128, 0.14);
+  --control-well: rgba(255, 255, 255, 0.74);
+  --control-border: rgba(0, 0, 0, 0.13);
+  --control-bevel: 0 0.5px 1px rgba(0, 0, 0, 0.05);
+  --badge-fill: rgba(0, 0, 0, 0.068);
+
+  /* Native macOS NSSwitch */
+  --switch-track-off: rgba(120, 120, 128, 0.24);
+  --switch-track-off-border: rgba(0, 0, 0, 0.07);
+  --switch-thumb: #ffffff;
+  --switch-thumb-shadow:
+    0 1px 2.5px rgba(0, 0, 0, 0.22), 0 0 0 0.5px rgba(0, 0, 0, 0.06);
+
+  /* Hairlines & focus ring */
+  --hairline: rgba(0, 0, 0, 0.095);
+  --hairline-strong: rgba(0, 0, 0, 0.18);
+  --ring-focus: rgba(0, 122, 255, 0.16);
+  --input-focus-border: rgba(0, 122, 255, 0.48);
+
+  /* Apple semantic colors */
+  --signal-ok: #1f8a36;
+  --signal-ok-dot: #28cd41;
+  --signal-warn: #a64d00;
+  --signal-warn-surface: rgba(255, 149, 0, 0.12);
+  --signal-warn-border: rgba(255, 149, 0, 0.24);
+  --signal-danger: #d70015;
+  --signal-danger-fill: #ff3b30;
+  --signal-danger-surface: rgba(255, 59, 48, 0.10);
+  --signal-danger-border: rgba(255, 59, 48, 0.22);
+}
+
+/* ============================================================================
+   macOS Dark Appearance (single source of truth via data-theme="dark")
+   ============================================================================ */
+:root[data-theme="dark"] {
+  color-scheme: dark;
+
+  --popover-tint: rgba(28, 28, 32, 0.24);
+  --popover-opaque-fallback: #26262a;
+  --popover-preview-tint: rgba(36, 36, 40, 0.82);
+  --popover-rim: inset 0 0 0 0.5px rgba(255, 255, 255, 0.18);
+  --popover-preview-rim:
+    inset 0 0 0 0.5px rgba(255, 255, 255, 0.18),
+    inset 0 0 0 1px rgba(0, 0, 0, 0.34);
+
+  --ink: rgba(255, 255, 255, 0.90);
+  --ink-secondary: rgba(255, 255, 255, 0.60);
+  --ink-tertiary: rgba(255, 255, 255, 0.42);
+  --ink-quaternary: rgba(255, 255, 255, 0.26);
+
+  --accent: #0a84ff;
+  --accent-hover: #2d95ff;
+  --accent-ink: #ffffff;
+  --accent-bevel: inset 0 0.5px 0 rgba(255, 255, 255, 0.20);
+
+  --item-hover: rgba(255, 255, 255, 0.095);
+  --item-active: rgba(255, 255, 255, 0.055);
+  --item-press: rgba(255, 255, 255, 0.14);
+
+  --control-fill: rgba(255, 255, 255, 0.115);
+  --control-fill-hover: rgba(255, 255, 255, 0.175);
+  --control-disabled-fill: rgba(255, 255, 255, 0.085);
+  --control-well: rgba(0, 0, 0, 0.26);
+  --control-border: rgba(255, 255, 255, 0.16);
+  --control-bevel: 0 0.5px 1px rgba(0, 0, 0, 0.22);
+  --badge-fill: rgba(255, 255, 255, 0.10);
+
+  --switch-track-off: rgba(120, 120, 128, 0.36);
+  --switch-track-off-border: rgba(255, 255, 255, 0.08);
+  --switch-thumb: #ffffff;
+  --switch-thumb-shadow:
+    0 1px 3px rgba(0, 0, 0, 0.45), 0 0 0 0.5px rgba(0, 0, 0, 0.20);
+
+  --hairline: rgba(255, 255, 255, 0.12);
+  --hairline-strong: rgba(255, 255, 255, 0.22);
+  --ring-focus: rgba(10, 132, 255, 0.22);
+  --input-focus-border: rgba(10, 132, 255, 0.58);
+
+  --signal-ok: #30d158;
+  --signal-ok-dot: #30d158;
+  --signal-warn: #ffd426;
+  --signal-warn-surface: rgba(255, 159, 10, 0.15);
+  --signal-warn-border: rgba(255, 159, 10, 0.28);
+  --signal-danger: #ff6961;
+  --signal-danger-fill: #ff453a;
+  --signal-danger-surface: rgba(255, 69, 58, 0.15);
+  --signal-danger-border: rgba(255, 69, 58, 0.28);
+}
+
+/* ============================================================================
+   Windows 11 (Fluent 2 Design System — Acrylic Tray Flyout)
+   ============================================================================ */
+:root[data-platform="windows"] {
+  --os-font-sans:
+    "Segoe UI Variable Text", "Segoe UI", "Microsoft YaHei UI", "Microsoft YaHei",
+    system-ui, sans-serif;
+  --os-font-mono: "Cascadia Mono", Consolas, ui-monospace, monospace;
+
+  --os-radius-popover: 8px;
+  --os-radius-item: 4px;
+  --os-radius-control: 4px;
+  --os-radius-pill: 4px;
+
+  --popover-tint: rgba(243, 243, 243, 0.68);
+  --popover-opaque-fallback: #f3f3f3;
+  --popover-preview-tint: rgba(243, 243, 243, 0.90);
+  --popover-rim: none;
+  --popover-preview-rim: inset 0 0 0 1px rgba(0, 0, 0, 0.075);
+  --footer-band: rgba(0, 0, 0, 0.03);
+
+  --ink: rgba(0, 0, 0, 0.895);
+  --ink-secondary: rgba(0, 0, 0, 0.606);
+  --ink-tertiary: rgba(0, 0, 0, 0.445);
+  --ink-quaternary: rgba(0, 0, 0, 0.26);
+
+  --accent: #005fb8;
+  --accent-hover: #0055a4;
+  --accent-ink: #ffffff;
+  --accent-bevel: none;
+
+  --item-hover: rgba(0, 0, 0, 0.038);
+  --item-active: rgba(0, 0, 0, 0.048);
+  --item-press: rgba(0, 0, 0, 0.025);
+
+  --control-fill: rgba(255, 255, 255, 0.72);
+  --control-fill-hover: rgba(249, 249, 249, 0.56);
+  --control-disabled-fill: rgba(0, 0, 0, 0.06);
+  --control-well: rgba(255, 255, 255, 0.78);
+  --control-border: rgba(0, 0, 0, 0.14);
+  --control-bevel: 0 1px 0 rgba(0, 0, 0, 0.06);
+  --badge-fill: rgba(0, 0, 0, 0.055);
+
+  --switch-track-off: rgba(0, 0, 0, 0.02);
+  --switch-track-off-border: rgba(0, 0, 0, 0.46);
+  --switch-thumb: rgba(0, 0, 0, 0.61);
+  --switch-thumb-shadow: none;
+
+  --hairline: rgba(0, 0, 0, 0.068);
+  --hairline-strong: rgba(0, 0, 0, 0.16);
+  --ring-focus: rgba(0, 95, 184, 0.45);
+  --input-focus-border: #005fb8;
+
+  --signal-ok: #0f7b0f;
+  --signal-ok-dot: #0f7b0f;
+  --signal-warn: #9d5d00;
+  --signal-warn-surface: rgba(255, 244, 206, 0.85);
+  --signal-warn-border: rgba(157, 93, 0, 0.18);
+  --signal-danger: #c42b1c;
+  --signal-danger-fill: #c42b1c;
+  --signal-danger-surface: rgba(253, 231, 233, 0.85);
+  --signal-danger-border: rgba(196, 43, 28, 0.20);
+}
+
+:root[data-platform="windows"][data-theme="dark"] {
+  color-scheme: dark;
+
+  --popover-tint: rgba(34, 34, 34, 0.74);
+  --popover-opaque-fallback: #242424;
+  --popover-preview-tint: rgba(36, 36, 36, 0.90);
+  --popover-rim: none;
+  --popover-preview-rim: inset 0 0 0 1px rgba(255, 255, 255, 0.085);
+  --footer-band: rgba(0, 0, 0, 0.18);
+
+  --ink: #ffffff;
+  --ink-secondary: rgba(255, 255, 255, 0.786);
+  --ink-tertiary: rgba(255, 255, 255, 0.544);
+  --ink-quaternary: rgba(255, 255, 255, 0.30);
+
+  --accent: #60cdff;
+  --accent-hover: #57bde9;
+  --accent-ink: #000000;
+  --accent-bevel: none;
+
+  --item-hover: rgba(255, 255, 255, 0.06);
+  --item-active: rgba(255, 255, 255, 0.075);
+  --item-press: rgba(255, 255, 255, 0.042);
+
+  --control-fill: rgba(255, 255, 255, 0.06);
+  --control-fill-hover: rgba(255, 255, 255, 0.09);
+  --control-disabled-fill: rgba(255, 255, 255, 0.065);
+  --control-well: rgba(255, 255, 255, 0.06);
+  --control-border: rgba(255, 255, 255, 0.12);
+  --control-bevel: none;
+  --badge-fill: rgba(255, 255, 255, 0.08);
+
+  --switch-track-off: rgba(255, 255, 255, 0.02);
+  --switch-track-off-border: rgba(255, 255, 255, 0.54);
+  --switch-thumb: rgba(255, 255, 255, 0.78);
+  --switch-thumb-shadow: none;
+
+  --hairline: rgba(255, 255, 255, 0.084);
+  --hairline-strong: rgba(255, 255, 255, 0.18);
+  --ring-focus: rgba(96, 205, 255, 0.50);
+  --input-focus-border: #60cdff;
+
+  --signal-ok: #6ccb5f;
+  --signal-ok-dot: #6ccb5f;
+  --signal-warn: #fce100;
+  --signal-warn-surface: rgba(67, 53, 25, 0.75);
+  --signal-warn-border: rgba(252, 225, 0, 0.24);
+  --signal-danger: #ff99a4;
+  --signal-danger-fill: #c42b1c;
+  --signal-danger-surface: rgba(68, 39, 38, 0.80);
+  --signal-danger-border: rgba(255, 153, 164, 0.24);
+}
+
+/* ============================================================================
+   Accessibility: Reduce Transparency & Increase Contrast (Apple HIG / Fluent)
+   ============================================================================ */
+@media (prefers-reduced-transparency: reduce) {
+  :root,
+  :root[data-theme="dark"],
+  :root[data-platform="windows"],
+  :root[data-platform="windows"][data-theme="dark"] {
+    --popover-tint: var(--popover-opaque-fallback);
+    --popover-preview-tint: var(--popover-opaque-fallback);
+  }
+}
+
+@media (prefers-contrast: more) {
+  :root {
+    --ink: #000000;
+    --ink-secondary: rgba(0, 0, 0, 0.74);
+    --ink-tertiary: rgba(0, 0, 0, 0.62);
+    --hairline: rgba(0, 0, 0, 0.24);
+    --control-border: rgba(0, 0, 0, 0.34);
+  }
+
+  :root[data-theme="dark"] {
+    --ink: #ffffff;
+    --ink-secondary: rgba(255, 255, 255, 0.84);
+    --ink-tertiary: rgba(255, 255, 255, 0.70);
+    --hairline: rgba(255, 255, 255, 0.28);
+    --control-border: rgba(255, 255, 255, 0.36);
+  }
+}
+
+/* ============================================================================
+   Base Document Reset
+   ============================================================================ */
+@layer base {
+  html,
+  body,
+  #root {
+    margin: 0;
+    padding: 0;
+    width: 100%;
+    height: 100%;
+    background-color: transparent;
+    color: var(--ink);
+    font-family: var(--font-sans);
+    font-size: 13px;
+    line-height: 1.38;
+    -webkit-font-smoothing: auto;
+    user-select: none;
+    overflow: hidden;
+  }
+
+  :root[data-theme="dark"] body {
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  * {
+    box-sizing: border-box;
+    border-color: var(--hairline);
+  }
+
+  input,
+  textarea,
+  code {
+    user-select: text;
+  }
+
+  h1,
+  h2,
+  h3 {
+    text-wrap: balance;
+  }
+
+  p {
+    text-wrap: pretty;
+  }
+
+  button,
+  a,
+  [role="button"],
+  [role="switch"] {
+    touch-action: manipulation;
+  }
+}
+
+/* ============================================================================
+   Native Shell, Dividers & Controls
+   ============================================================================ */
+.popover-shell {
+  background-color: var(--popover-tint);
+  border-radius: var(--os-radius-popover);
+  box-shadow: var(--popover-rim);
+}
+
+/* On native Windows, DWM owns the outer rounded corner mask, border, and shadow
+   so the HTML surface must fill the client rect without clipping Acrylic corners. */
+:root[data-platform="windows"]:not([data-preview="true"]) .popover-shell {
+  border-radius: 0;
+  box-shadow: none;
+}
+
+/* Browser preview simulates native OS frosted backdrop over a desktop wallpaper */
+:root[data-preview="true"] .popover-shell {
+  background-color: var(--popover-preview-tint);
+  backdrop-filter: blur(44px) saturate(185%);
+  -webkit-backdrop-filter: blur(44px) saturate(185%);
+  box-shadow:
+    var(--popover-preview-rim),
+    0 20px 50px rgba(0, 0, 0, 0.22),
+    0 4px 14px rgba(0, 0, 0, 0.10);
+}
+
+:root[data-platform="windows"][data-preview="true"] .popover-shell {
+  box-shadow:
+    var(--popover-preview-rim),
+    0 16px 36px rgba(0, 0, 0, 0.18),
+    0 2px 6px rgba(0, 0, 0, 0.08);
+}
+
+.popover-divider {
+  height: 1px;
+  background-color: var(--hairline);
+  margin-inline: 14px;
+}
+
+:root[data-platform="windows"] .popover-divider {
+  margin-inline: 0;
+}
+
+.footer-surface {
+  background-color: var(--footer-band);
+}
+
+/* Native macOS NSSwitch */
+.os-switch {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  width: 34px;
+  height: 20px;
+  padding: 2px;
+  border-radius: 9999px;
+  background-color: var(--switch-track-off);
+  box-shadow: inset 0 0 0 0.5px var(--switch-track-off-border);
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: background-color 160ms cubic-bezier(0.23, 1, 0.32, 1),
+    box-shadow 160ms cubic-bezier(0.23, 1, 0.32, 1),
+    opacity 150ms ease;
+}
+
+.os-switch[aria-checked="true"] {
+  background-color: var(--accent);
+  box-shadow: inset 0 0 0 0.5px rgba(0, 0, 0, 0.06);
+}
+
+.os-switch-thumb {
+  display: block;
+  width: 16px;
+  height: 16px;
+  border-radius: 9999px;
+  background-color: var(--switch-thumb);
+  box-shadow: var(--switch-thumb-shadow);
+  transform: translateX(0);
+  transition: transform 170ms cubic-bezier(0.23, 1, 0.32, 1),
+    background-color 160ms cubic-bezier(0.23, 1, 0.32, 1),
+    width 140ms cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+.os-switch[aria-checked="true"] .os-switch-thumb {
+  transform: translateX(14px);
+}
+
+.os-switch:active:not(:disabled) .os-switch-thumb {
+  width: 18px;
+}
+
+.os-switch[aria-checked="true"]:active:not(:disabled) .os-switch-thumb {
+  transform: translateX(12px);
+}
+
+/* Native Windows 11 Fluent 2 ToggleSwitch */
+:root[data-platform="windows"] .os-switch {
+  width: 40px;
+  height: 20px;
+  padding: 0 3px;
+  background-color: var(--switch-track-off);
+  box-shadow: inset 0 0 0 1px var(--switch-track-off-border);
+}
+
+:root[data-platform="windows"] .os-switch:hover:not(:disabled) {
+  background-color: var(--item-hover);
+}
+
+:root[data-platform="windows"] .os-switch[aria-checked="true"] {
+  background-color: var(--accent);
+  box-shadow: inset 0 0 0 1px transparent;
+}
+
+:root[data-platform="windows"] .os-switch[aria-checked="true"]:hover:not(:disabled) {
+  background-color: var(--accent-hover);
+}
+
+:root[data-platform="windows"] .os-switch-thumb {
+  width: 12px;
+  height: 12px;
+  background-color: var(--switch-thumb);
+  box-shadow: none;
+  transform: translateX(1px);
+}
+
+:root[data-platform="windows"] .os-switch:hover:not(:disabled) .os-switch-thumb {
+  width: 14px;
+  height: 14px;
+  transform: translateX(0);
+}
+
+:root[data-platform="windows"] .os-switch[aria-checked="true"] .os-switch-thumb {
+  background-color: var(--accent-ink);
+  transform: translateX(21px);
+}
+
+:root[data-platform="windows"] .os-switch[aria-checked="true"]:hover:not(:disabled) .os-switch-thumb {
+  width: 14px;
+  height: 14px;
+  transform: translateX(20px);
+}
+
+:root[data-platform="windows"] .os-switch:active:not(:disabled) .os-switch-thumb {
+  width: 16px;
+  height: 14px;
+  transform: translateX(0);
+}
+
+:root[data-platform="windows"] .os-switch[aria-checked="true"]:active:not(:disabled) .os-switch-thumb {
+  width: 16px;
+  height: 14px;
+  transform: translateX(18px);
+}
+
+/* Native text input — restrained macOS bezel vs Windows 11 Fluent bottom-accent */
+.os-input {
+  background-color: var(--control-well);
+  border: 1px solid var(--control-border);
+  border-radius: var(--os-radius-control);
+  box-shadow: var(--control-bevel);
+  color: var(--ink);
+  caret-color: var(--accent);
+  font-family: var(--font-sans);
+  transition: border-color 140ms ease, box-shadow 140ms ease, background-color 140ms ease;
+}
+
+.os-input:focus {
+  outline: none;
+  border-color: var(--input-focus-border);
+  box-shadow: 0 0 0 2px var(--ring-focus);
+}
+
+:root[data-platform="windows"] .os-input {
+  border-bottom-color: var(--hairline-strong);
+}
+
+:root[data-platform="windows"] .os-input:focus {
+  border-color: var(--control-border);
+  border-bottom-color: var(--input-focus-border);
+  box-shadow: inset 0 -1px 0 0 var(--input-focus-border);
+}
+
+/* Native primary & secondary buttons */
+.os-btn-primary {
+  background-color: var(--accent);
+  color: var(--accent-ink);
+  border-radius: var(--os-radius-control);
+  box-shadow: var(--accent-bevel);
+}
+
+.os-btn-primary:hover:not(:disabled) {
+  background-color: var(--accent-hover);
+}
+
+.os-btn-secondary {
+  background-color: var(--control-fill);
+  color: var(--ink);
+  border-radius: var(--os-radius-pill);
+}
+
+.os-btn-secondary:hover:not(:disabled) {
+  background-color: var(--control-fill-hover);
+}
+
+/* Focus ring helper */
+.os-focus:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 2.5px var(--ring-focus);
+}
+
+.tactile-transition {
+  transition-property: transform, opacity, background-color, border-color, color, box-shadow;
+  transition-duration: 140ms;
+  transition-timing-function: cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+.tray-scroll::-webkit-scrollbar {
+  width: 5px;
+}
+
+.tray-scroll::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.tray-scroll::-webkit-scrollbar-thumb {
+  background-color: var(--hairline-strong);
+  border-radius: 9999px;
+  border: 1px solid transparent;
+  background-clip: content-box;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

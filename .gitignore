@@ -1,0 +1,35 @@
+# Build & distribution outputs
+dist/
+bin/
+build/
+/app/app
+*.exe
+*.dmg
+*.app/
+
+# Go test / coverage outputs
+*.test
+*.out
+coverage.txt
+coverage.html
+
+# Frontend / Node / Deno caches
+node_modules/
+app/frontend/dist/
+app/frontend/node_modules/
+
+# OS & editor junk
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+
+# Local secrets / environment overrides
+.env
+.env.local
+.env.*
+*.key
+*.pem
+*.crt
+*.p12
+*.pfx

@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <title>CGW Desktop</title>
+    <style>
+    html,
+    body,
+    #root {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      background: transparent;
+      overflow: hidden;
+    }
+    </style>
+    <script>
+    (() => {
+      const root = document.documentElement;
+      const queryTheme = new URLSearchParams(location.search).get("theme");
+      if (queryTheme === "dark" || queryTheme === "light") {
+        root.setAttribute("data-theme", queryTheme);
+        return;
+      }
+      const isDark = matchMedia("(prefers-color-scheme: dark)").matches;
+      root.setAttribute("data-theme", isDark ? "dark" : "light");
+    })();
+    </script>
+  </head>
+  <body class="text-ink selection:bg-accent/20">
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

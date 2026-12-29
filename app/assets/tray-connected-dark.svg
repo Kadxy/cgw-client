@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="44" height="44" viewBox="0 0 44 44" fill="none">
+  <!-- Sculpted portal brackets: connected (light foreground for dark taskbars) -->
+  <path
+    d="M18.6 13.2H16.2C11.34 13.2 7.4 17.14 7.4 22C7.4 26.86 11.34 30.8 16.2 30.8H18.6"
+    stroke="#FFFFFF"
+    stroke-width="3.4"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+  />
+  <path
+    d="M25.4 13.2H27.8C32.66 13.2 36.6 17.14 36.6 22C36.6 26.86 32.66 30.8 27.8 30.8H25.4"
+    stroke="#FFFFFF"
+    stroke-width="3.4"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+  />
+  <rect x="13.2" y="20.2" width="17.6" height="3.6" rx="1.8" fill="#FFFFFF" />
+</svg>

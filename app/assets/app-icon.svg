@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512" fill="none">
+  <defs>
+    <linearGradient id="obsidian" x1="256" y1="48" x2="256" y2="464" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#23262E" />
+      <stop offset="100%" stop-color="#111317" />
+    </linearGradient>
+    <linearGradient id="rim" x1="256" y1="48" x2="256" y2="464" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.16" />
+      <stop offset="100%" stop-color="#FFFFFF" stop-opacity="0.03" />
+    </linearGradient>
+    <linearGradient id="beam" x1="168" y1="256" x2="344" y2="256" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#E8845D" />
+      <stop offset="50%" stop-color="#DF734B" />
+      <stop offset="100%" stop-color="#E8845D" />
+    </linearGradient>
+  </defs>
+  <!-- macOS-proportioned squircle canvas -->
+  <rect x="48" y="48" width="416" height="416" rx="94" fill="url(#obsidian)" />
+  <rect x="50" y="50" width="412" height="412" rx="92" stroke="url(#rim)" stroke-width="4" />
+
+  <!-- Sculpted portal brackets -->
+  <path
+    d="M222 152H198C144.981 152 102 194.981 102 248V264C102 317.019 144.981 360 198 360H222"
+    stroke="#F2F3F5"
+    stroke-width="34"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+  />
+  <path
+    d="M290 152H314C367.019 152 410 194.981 410 248V264C410 317.019 367.019 360 314 360H290"
+    stroke="#F2F3F5"
+    stroke-width="34"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+  />
+
+  <!-- Luminous gateway bridge beam -->
+  <rect x="164" y="236" width="184" height="40" rx="20" fill="url(#beam)" />
+</svg>
